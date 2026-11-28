@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Raise Server Action body limit so image uploads don't get blocked
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "12mb", // allows inspo + payment uploads (5MB each max)
+    },
+  },
+
+  // Your existing Turbopack rule (kept intact)
   turbopack: {
     rules: {
       "*.css": {
@@ -9,6 +16,16 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+
+  // Optional but recommended: allow Cloudinary images if you ever switch to <Image>
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
   },
 };
 
