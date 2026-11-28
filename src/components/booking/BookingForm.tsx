@@ -16,8 +16,6 @@ interface Booking {
 }
 
 interface Settings {
-  maribank_qr_url: string | null; // Changed from maribank_number
-  maribank_name: string;
   deposit_amount: number;
 }
 
@@ -305,7 +303,7 @@ export function BookingForm({
 
           <hr className="border-neutral-100" />
 
-          {/* STEP 4: MariBank Deposit (UPDATED) */}
+          {/* STEP 4: MariBank Deposit (STATIC QR) */}
           <div className="space-y-4">
             <div className="flex items-center gap-3 mb-2">
               <span className="flex items-center justify-center w-7 h-7 rounded-full bg-pink-500 text-white text-sm font-bold shadow-sm">4</span>
@@ -317,24 +315,18 @@ export function BookingForm({
                 To secure your slot, please send a <strong>₱{settings?.deposit_amount || 200} deposit</strong> via MariBank by scanning the QR code below:
               </p>
               
-              {/* DYNAMIC QR CODE DISPLAY */}
+              {/* STATIC QR CODE DISPLAY */}
               <div className="bg-white p-4 rounded-xl border border-pink-100 shadow-sm flex flex-col items-center justify-center mx-auto w-fit">
                 <div className="relative w-48 h-48">
-                  {settings?.maribank_qr_url ? (
-                    <Image 
-                      src={settings.maribank_qr_url} 
-                      alt="MariBank QR Code" 
-                      fill 
-                      className="object-contain"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-sm text-neutral-400 text-center px-4">
-                      QR Code not set. Please contact us.
-                    </div>
-                  )}
+                  <Image 
+                    src="/images/MariBank-qr.jpg" 
+                    alt="MariBank QR Code" 
+                    fill 
+                    className="object-contain"
+                  />
                 </div>
                 <p className="text-xs text-neutral-500 mt-3 text-center">
-                  Account Name: {settings?.maribank_name || "Glossy Lounge"}
+                  Account Name: JANA MARIE CORNELIO
                 </p>
               </div>
             </div>

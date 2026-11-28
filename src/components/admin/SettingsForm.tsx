@@ -3,12 +3,9 @@
 
 import { useState, useTransition } from "react";
 import { updateSettings } from "@/app/admin/(protected)/settings/actions";
-import { Loader2, Save, Upload, Image as ImageIcon } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 
-// Define the proper type for settings
 interface SettingsData {
-  maribank_qr_url: string | null; // Changed from maribank_number
-  maribank_name: string;
   deposit_amount: number;
   open_time: string;
   close_time: string;
@@ -18,15 +15,6 @@ export function SettingsForm({ initialData }: { initialData: SettingsData }) {
   const [isPending, startTransition] = useTransition();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
-  // State for QR Code preview
-  const [qrPreview, setQrPreview] = useState<string | null>(initialData.maribank_qr_url || null);
-
-  const handleQrChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setQrPreview(URL.createObjectURL(e.target.files[0]));
-    }
-  };
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -56,53 +44,13 @@ export function SettingsForm({ initialData }: { initialData: SettingsData }) {
         </div>
       )}
 
-      {/* MariBank Details */}
       <div className="bg-white p-6 rounded-2xl border border-neutral-200 space-y-4">
-        <h2 className="text-lg font-semibold text-neutral-900">MariBank Payment Details</h2>
+        <h2 className="text-lg font-semibold text-neutral-900">Payment Details</h2>
+        <p className="text-sm text-neutral-500 mb-4">
+          The MariBank QR code is permanently displayed on the booking page.
+        </p>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          {/* NEW: QR Code Upload */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-neutral-700">MariBank QR Code</label>
-            <div className="flex items-center gap-4">
-              {qrPreview ? (
-                <img src={qrPreview} alt="QR Preview" className="w-24 h-24 object-contain rounded border border-neutral-200 bg-white" />
-              ) : (
-                <div className="w-24 h-24 bg-neutral-50 rounded border border-neutral-200 flex items-center justify-center text-xs text-neutral-400">
-                  No QR
-                </div>
-              )}
-              
-              <label className="cursor-pointer bg-neutral-100 hover:bg-neutral-200 text-neutral-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-neutral-200 flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                Upload New QR
-                <input 
-                  type="file" 
-                  name="maribank_qr" 
-                  accept="image/*" 
-                  className="hidden" 
-                  onChange={handleQrChange}
-                />
-              </label>
-            </div>
-            <p className="text-xs text-neutral-500">Upload a clear screenshot of your MariBank QR code.</p>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-neutral-700">Account Name</label>
-            <input 
-              type="text" 
-              name="maribank_name" 
-              defaultValue={initialData.maribank_name}
-              required 
-              placeholder="Glossy Lounge" 
-              className="w-full px-4 py-2 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-pink-400" 
-            />
-          </div>
-        </div>
-
-        <div className="space-y-1.5 pt-2">
+        <div className="space-y-1.5">
           <label className="text-sm font-medium text-neutral-700">Deposit Amount (₱)</label>
           <input 
             type="number" 
@@ -115,7 +63,6 @@ export function SettingsForm({ initialData }: { initialData: SettingsData }) {
         </div>
       </div>
 
-      {/* Business Hours */}
       <div className="bg-white p-6 rounded-2xl border border-neutral-200 space-y-4">
         <h2 className="text-lg font-semibold text-neutral-900">Operating Hours</h2>
         
