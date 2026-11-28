@@ -85,10 +85,32 @@ export default async function DashboardPage() {
                       </span>
                     </div>
 
-                    {/* GCash Ref - Highlighted */}
+                    {/* Payment Proof - UPDATED */}
                     <div className="p-3 bg-neutral-50 rounded-xl border border-neutral-200">
-                      <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-bold mb-1">GCash Reference</p>
-                      <p className="font-mono text-base text-neutral-900 font-bold tracking-tight">{booking.gcash_reference}</p>
+                      <p className="text-[10px] uppercase tracking-wider text-neutral-500 font-bold mb-2">Payment Screenshot</p>
+                      {booking.payment_proof_url ? (
+                        <a 
+                          href={booking.payment_proof_url} 
+                          target="_blank" 
+                          rel="noreferrer" 
+                          className="group relative block w-32 h-32 rounded-lg overflow-hidden border border-neutral-200 bg-white shadow-sm"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img 
+                            src={booking.payment_proof_url} 
+                            alt="Payment Proof" 
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
+                            <ImageIcon className="w-6 h-6 text-white" />
+                          </div>
+                        </a>
+                      ) : (
+                        <div className="w-32 h-32 rounded-lg border border-neutral-200 bg-neutral-100 flex flex-col items-center justify-center text-neutral-400 text-xs">
+                          <ImageIcon className="w-5 h-5 mb-1 opacity-50" />
+                          No screenshot
+                        </div>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-1 gap-2 text-sm text-neutral-600">

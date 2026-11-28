@@ -3,8 +3,9 @@
 
 import { useState, useTransition } from "react";
 import { format } from "date-fns";
-import { Clock, Upload, CheckCircle2, ChevronLeft, Loader2, PartyPopper, AlertCircle } from "lucide-react";
+import { Clock, Upload, CheckCircle2, ChevronLeft, Loader2, PartyPopper, AlertCircle, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css"; 
 import { submitBooking } from "@/app/(public)/book/actions";
@@ -37,6 +38,10 @@ export function BookingForm({
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [time, setTime] = useState<string>("");
   const [inspoFile, setInspoFile] = useState<File | null>(null);
+  
+  // NEW: State for payment screenshot
+  const [paymentFile, setPaymentFile] = useState<File | null>(null);
+  const [paymentPreview, setPaymentPreview] = useState<string | null>(null);
 
   const timeSlots = [
     { value: "10:00", label: "10:00 AM" },
@@ -51,6 +56,16 @@ export function BookingForm({
     .filter((b) => b.appointment_date.split("T")[0] === selectedDateString)
     .map((b) => b.appointment_time.substring(0, 5));
 
+  // NEW: Handle screenshot upload preview
+  const handlePaymentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setPaymentFile(file);
+      setPaymentPreview(URL.createObjectURL(file));
+      setFieldErrors(prev => ({ ...prev, paymentProof: "" }));
+    }
+  };
+
   async function handleSubmit(formData: FormData) {
     setFieldErrors({});
     setGeneralError(null);
@@ -62,7 +77,7 @@ export function BookingForm({
     if (!formData.get("name")) errors.name = "Full name is required.";
     if (!formData.get("phone")) errors.phone = "Phone number is required.";
     if (!formData.get("email")) errors.email = "Email is required.";
-    if (!formData.get("gcashRef")) errors.gcashRef = "GCash reference is required.";
+    if (!paymentFile) errors.paymentProof = "Payment screenshot is required.";
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -74,7 +89,6 @@ export function BookingForm({
       return;
     }
     
-    // TypeScript fix: We know date is defined here because of the checks above
     const safeDate = date!; 
 
     const data = new FormData();
@@ -82,13 +96,13 @@ export function BookingForm({
     data.append("date", format(safeDate, "yyyy-MM-dd"));
     data.append("time", time);
     if (inspoFile) data.append("inspoFile", inspoFile);
+    if (paymentFile) data.append("paymentProof", paymentFile); // NEW: Append payment file
 
     startTransition(async () => {
       const result = await submitBooking(data);
       if (result.success) {
         setIsSuccess(true);
       } else {
-        // If the server (Zod) rejects it, we show it in the general error box
         setGeneralError(result.error || "An unknown error occurred");
       }
     });
@@ -103,7 +117,7 @@ export function BookingForm({
         </div>
         <h2 className="font-serif text-2xl font-bold text-neutral-900 mb-3">Booking Request Sent!</h2>
         <p className="text-neutral-500 mb-8">
-          We've received your request and your GCash reference. We will verify your deposit and send a confirmation email shortly.
+          We've received your request and your payment screenshot. We will verify your deposit and send a confirmation email shortly.
         </p>
         <Link 
           href="/" 
@@ -291,37 +305,64 @@ export function BookingForm({
 
           <hr className="border-neutral-100" />
 
-          {/* STEP 4: GCash Deposit */}
+          {/* STEP 4: GCash Deposit (UPDATED) */}
           <div className="space-y-4">
             <div className="flex items-center gap-3 mb-2">
               <span className="flex items-center justify-center w-7 h-7 rounded-full bg-pink-500 text-white text-sm font-bold shadow-sm">4</span>
               <h2 className="font-semibold text-neutral-900">GCash Deposit</h2>
             </div>
 
-            <div className="bg-pink-50/50 text-neutral-800 p-5 rounded-2xl text-sm border border-pink-100 space-y-3">
+            <div className="bg-pink-50/50 text-neutral-800 p-5 rounded-2xl text-sm border border-pink-100 space-y-4">
               <p>
-                To secure your slot, please send a <strong>₱{settings?.deposit_amount || 200} deposit</strong> via GCash to:
+                To secure your slot, please send a <strong>₱{settings?.deposit_amount || 200} deposit</strong> via GCash by scanning the QR code below:
               </p>
-              <div className="bg-white p-4 rounded-xl border border-pink-100 shadow-sm">
-                <p className="font-bold text-lg text-pink-600 tracking-wide">{settings?.gcash_number || "0956 556 4420"}</p>
-                <p className="text-xs text-neutral-500 mt-1">Account Name: {settings?.gcash_name || "Glossy Lounge"}</p>
+              
+              {/* QR CODE DISPLAY */}
+              <div className="bg-white p-4 rounded-xl border border-pink-100 shadow-sm flex flex-col items-center justify-center mx-auto w-fit">
+                <div className="relative w-48 h-48">
+                  <Image 
+                    src="/images/gcash-qr.png" 
+                    alt="GCash QR Code" 
+                    fill 
+                    className="object-contain"
+                  />
+                </div>
+                <p className="text-xs text-neutral-500 mt-3 text-center">
+                  Account Name: {settings?.gcash_name || "Glossy Lounge"}
+                </p>
               </div>
             </div>
 
+            {/* SCREENSHOT UPLOAD */}
             <div className="space-y-1.5 pt-2">
-              <label className="text-sm font-medium text-neutral-700">GCash Reference Number *</label>
-              <input 
-                type="text" 
-                name="gcashRef" 
-                onChange={() => setFieldErrors(prev => ({ ...prev, gcashRef: "" }))}
-                placeholder="e.g. 1234 567 890123" 
-                className={`w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-pink-500 focus:border-transparent text-base transition-all ${fieldErrors.gcashRef ? 'border-red-300 bg-red-50' : 'border-neutral-200'}`} 
-              />
-              {fieldErrors.gcashRef ? (
-                <p className="text-xs text-red-500 font-medium">{fieldErrors.gcashRef}</p>
-              ) : (
-                <p className="text-xs text-neutral-500 mt-1">Please enter the 13-digit reference number from your GCash receipt.</p>
-              )}
+              <label className="text-sm font-medium text-neutral-700">Upload Payment Screenshot *</label>
+              
+              <label className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-2xl cursor-pointer transition-all group ${
+                fieldErrors.paymentProof ? 'border-red-300 bg-red-50' : 'border-neutral-300 bg-neutral-50 hover:bg-pink-50 hover:border-pink-300'
+              }`}>
+                <div className={`flex flex-col items-center justify-center transition-colors ${
+                  fieldErrors.paymentProof ? 'text-red-500' : 'text-neutral-500 group-hover:text-pink-600'
+                }`}>
+                  {paymentPreview ? (
+                    <img src={paymentPreview} alt="Preview" className="h-24 w-auto object-contain rounded-md" />
+                  ) : (
+                    <>
+                      <ImageIcon className="w-6 h-6 mb-2" />
+                      <p className="text-sm font-medium">Tap to upload screenshot</p>
+                      <p className="text-xs mt-1 opacity-70">Show the successful transaction</p>
+                    </>
+                  )}
+                </div>
+                <input 
+                  type="file" 
+                  name="paymentProof"
+                  accept="image/*" 
+                  className="hidden" 
+                  onChange={handlePaymentFileChange} 
+                />
+              </label>
+              
+              {fieldErrors.paymentProof && <p className="text-xs text-red-500 font-medium">{fieldErrors.paymentProof}</p>}
             </div>
           </div>
 

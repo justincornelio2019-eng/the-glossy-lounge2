@@ -20,11 +20,9 @@ cloudinary.config({
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 // --- RATE LIMITING STORAGE ---
-// In a real enterprise app, this would be in Redis or a database.
-// For a small salon, an in-memory map is perfect. It resets when the server restarts.
 const rateLimitMap = new Map<string, number[]>();
 const RATE_LIMIT_WINDOW = 2 * 60 * 1000; // 2 minutes
-const MAX_REQUESTS = 3; // Allow max 3 bookings per 2 minutes per IP
+const MAX_REQUESTS = 3; 
 
 // 1. Define the strict validation schema with Zod
 const BookingSchema = z.object({
@@ -35,7 +33,6 @@ const BookingSchema = z.object({
   name: z.string().min(1, "Full name is required").max(100, "Name is too long"),
   phone: z.string().min(1, "Phone number is required").max(20, "Invalid phone number"),
   email: z.string().min(1, "Email is required").email("Invalid email address"),
-  gcashRef: z.string().min(1, "GCash reference number is required").max(50, "GCash reference is too long"),
   
   // Optional field
   instagram: z.string().max(50).optional().nullable(),
@@ -51,14 +48,12 @@ export async function submitBooking(formData: FormData) {
     const now = Date.now();
     
     const requestTimes = rateLimitMap.get(ip) || [];
-    // Filter out requests older than the 2-minute window
     const recentRequests = requestTimes.filter((t) => now - t < RATE_LIMIT_WINDOW);
     
     if (recentRequests.length >= MAX_REQUESTS) {
       return { success: false, error: "Too many booking attempts. Please try again in a few minutes." };
     }
     
-    // Log this request
     recentRequests.push(now);
     rateLimitMap.set(ip, recentRequests);
 
@@ -70,10 +65,10 @@ export async function submitBooking(formData: FormData) {
       phone: formData.get("phone") as string,
       email: formData.get("email") as string,
       instagram: formData.get("instagram") as string,
-      gcashRef: formData.get("gcashRef") as string,
     };
 
     const inspoFile = formData.get("inspoFile") as File | null;
+    const paymentProofFile = formData.get("paymentProof") as File | null; // NEW
 
     // --- SECURITY CHECK 2: ZOD VALIDATION ---
     const validatedData = BookingSchema.safeParse(rawData);
@@ -83,17 +78,27 @@ export async function submitBooking(formData: FormData) {
       return { success: false, error: firstError };
     }
 
-    const { date, time, name, phone, email, instagram, gcashRef } = validatedData.data;
+    const { date, time, name, phone, email, instagram } = validatedData.data;
+
+    // --- VALIDATE PAYMENT PROOF (NEW) ---
+    if (!paymentProofFile || paymentProofFile.size === 0) {
+      return { success: false, error: "Payment screenshot is required." };
+    }
+    if (!paymentProofFile.type.startsWith("image/")) {
+      return { success: false, error: "Payment screenshot must be an image." };
+    }
+    if (paymentProofFile.size > 5 * 1024 * 1024) {
+      return { success: false, error: "Payment screenshot must be under 5MB." };
+    }
 
     let inspoImageUrl = null;
+    let paymentProofUrl = null;
 
-    // --- SECURITY CHECK 3: FILE UPLOAD VALIDATION ---
+    // --- UPLOAD INSPO FILE ---
     if (inspoFile && inspoFile.size > 0) {
-      // Check if it's actually an image
       if (!inspoFile.type.startsWith("image/")) {
         return { success: false, error: "Inspo file must be an image." };
       }
-      // Check file size (Max 5MB)
       if (inspoFile.size > 5 * 1024 * 1024) {
         return { success: false, error: "Inspo image must be under 5MB." };
       }
@@ -114,6 +119,22 @@ export async function submitBooking(formData: FormData) {
       inspoImageUrl = uploadResponse.secure_url;
     }
 
+    // --- UPLOAD PAYMENT PROOF FILE (NEW) ---
+    const paymentArrayBuffer = await paymentProofFile.arrayBuffer();
+    const paymentBuffer = Buffer.from(paymentArrayBuffer);
+
+    const paymentUploadResponse = await new Promise<CloudinaryResponse>((resolve, reject) => {
+      cloudinary.uploader.upload_stream(
+        { folder: "glossy-lounge/receipts" },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result as CloudinaryResponse);
+        }
+      ).end(paymentBuffer);
+    });
+
+    paymentProofUrl = paymentUploadResponse.secure_url;
+
     // Save to Supabase
     const supabase = createAdminClient();
     
@@ -124,7 +145,7 @@ export async function submitBooking(formData: FormData) {
       client_instagram: instagram || null,
       appointment_date: date,
       appointment_time: time,
-      gcash_reference: gcashRef,
+      payment_proof_url: paymentProofUrl, // NEW: Save the Cloudinary URL
       inspo_image_url: inspoImageUrl,
       status: "pending",
       deposit_amount: 200,
@@ -147,7 +168,7 @@ export async function submitBooking(formData: FormData) {
           appointment_time: time,
           client_phone: phone,
           client_email: email,
-          gcash_reference: gcashRef,
+          payment_proof_url: paymentProofUrl, // Pass the URL to your email template
         }),
       });
     } catch (emailError) {
