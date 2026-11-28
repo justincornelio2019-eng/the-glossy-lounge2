@@ -321,7 +321,7 @@ export function BookingForm({
               <div className="bg-white p-4 rounded-xl border border-pink-100 shadow-sm flex flex-col items-center justify-center mx-auto w-fit">
                 <div className="relative w-48 h-48">
                   <Image 
-                    src="/images/gcash-qr.png" 
+                    src="/images/gcash-qr.jpg" 
                     alt="GCash QR Code" 
                     fill 
                     className="object-contain"
