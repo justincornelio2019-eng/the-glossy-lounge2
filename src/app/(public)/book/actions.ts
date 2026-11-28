@@ -8,7 +8,7 @@ import { Resend } from "resend";
 import { adminBookingEmail } from "@/lib/email/templates";
 import { z } from "zod";
 import { headers } from "next/headers";
-import { fileTypeFromBuffer } from "file-type";
+import fileType from "file-type";
 
 cloudinary.config({
   cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
@@ -46,7 +46,7 @@ async function validateImageFile(file: File): Promise<{ valid: boolean; error?: 
   if (!file.type.startsWith("image/")) return { valid: false, error: "File must be an image" };
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const detected = await fileTypeFromBuffer(buffer);
+  const detected = await fileType.fromBuffer(buffer);
   const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"];
   if (!detected || !allowed.includes(detected.mime)) {
     return { valid: false, error: "Invalid or unsupported image format" };
