@@ -17,10 +17,7 @@ export interface Booking {
   duration_minutes: number;
   notes: string | null;
   inspo_image_url: string | null;
-  
-  // Replaced maribank_reference with payment_proof_url
   payment_proof_url: string | null; 
-  
   deposit_amount: number;
   status: BookingStatus;
   admin_notes: string | null;
@@ -48,7 +45,7 @@ export interface GalleryImage {
 
 export interface Settings {
   id: number;
-  maribank_number: string;
+  maribank_qr_url: string | null; // Changed from maribank_number
   maribank_name: string;
   deposit_amount: number;
   slot_minutes: number;
@@ -56,7 +53,4 @@ export interface Settings {
   close_time: string;
   booking_enabled: boolean;
   updated_at: string;
-  
-  // Optional: Add this if you plan to store the QR code URL in Supabase later
-  maribank_qr_url?: string | null; 
 }

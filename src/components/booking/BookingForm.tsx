@@ -16,7 +16,7 @@ interface Booking {
 }
 
 interface Settings {
-  maribank_number: string;
+  maribank_qr_url: string | null; // Changed from maribank_number
   maribank_name: string;
   deposit_amount: number;
 }
@@ -39,7 +39,7 @@ export function BookingForm({
   const [time, setTime] = useState<string>("");
   const [inspoFile, setInspoFile] = useState<File | null>(null);
   
-  // NEW: State for payment screenshot
+  // State for payment screenshot
   const [paymentFile, setPaymentFile] = useState<File | null>(null);
   const [paymentPreview, setPaymentPreview] = useState<string | null>(null);
 
@@ -56,7 +56,7 @@ export function BookingForm({
     .filter((b) => b.appointment_date.split("T")[0] === selectedDateString)
     .map((b) => b.appointment_time.substring(0, 5));
 
-  // NEW: Handle screenshot upload preview
+  // Handle screenshot upload preview
   const handlePaymentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -96,7 +96,7 @@ export function BookingForm({
     data.append("date", format(safeDate, "yyyy-MM-dd"));
     data.append("time", time);
     if (inspoFile) data.append("inspoFile", inspoFile);
-    if (paymentFile) data.append("paymentProof", paymentFile); // NEW: Append payment file
+    if (paymentFile) data.append("paymentProof", paymentFile);
 
     startTransition(async () => {
       const result = await submitBooking(data);
@@ -317,15 +317,21 @@ export function BookingForm({
                 To secure your slot, please send a <strong>₱{settings?.deposit_amount || 200} deposit</strong> via MariBank by scanning the QR code below:
               </p>
               
-              {/* QR CODE DISPLAY */}
+              {/* DYNAMIC QR CODE DISPLAY */}
               <div className="bg-white p-4 rounded-xl border border-pink-100 shadow-sm flex flex-col items-center justify-center mx-auto w-fit">
                 <div className="relative w-48 h-48">
-                  <Image 
-                    src="/images/MariBank-qr.jpg" 
-                    alt="MariBank QR Code" 
-                    fill 
-                    className="object-contain"
-                  />
+                  {settings?.maribank_qr_url ? (
+                    <Image 
+                      src={settings.maribank_qr_url} 
+                      alt="MariBank QR Code" 
+                      fill 
+                      className="object-contain"
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-sm text-neutral-400 text-center px-4">
+                      QR Code not set. Please contact us.
+                    </div>
+                  )}
                 </div>
                 <p className="text-xs text-neutral-500 mt-3 text-center">
                   Account Name: {settings?.maribank_name || "Glossy Lounge"}
