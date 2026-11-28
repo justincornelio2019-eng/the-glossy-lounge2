@@ -16,8 +16,8 @@ interface Booking {
 }
 
 interface Settings {
-  gcash_number: string;
-  gcash_name: string;
+  maribank_number: string;
+  maribank_name: string;
   deposit_amount: number;
 }
 
@@ -305,30 +305,30 @@ export function BookingForm({
 
           <hr className="border-neutral-100" />
 
-          {/* STEP 4: GCash Deposit (UPDATED) */}
+          {/* STEP 4: MariBank Deposit (UPDATED) */}
           <div className="space-y-4">
             <div className="flex items-center gap-3 mb-2">
               <span className="flex items-center justify-center w-7 h-7 rounded-full bg-pink-500 text-white text-sm font-bold shadow-sm">4</span>
-              <h2 className="font-semibold text-neutral-900">GCash Deposit</h2>
+              <h2 className="font-semibold text-neutral-900">MariBank Deposit</h2>
             </div>
 
             <div className="bg-pink-50/50 text-neutral-800 p-5 rounded-2xl text-sm border border-pink-100 space-y-4">
               <p>
-                To secure your slot, please send a <strong>₱{settings?.deposit_amount || 200} deposit</strong> via GCash by scanning the QR code below:
+                To secure your slot, please send a <strong>₱{settings?.deposit_amount || 200} deposit</strong> via MariBank by scanning the QR code below:
               </p>
               
               {/* QR CODE DISPLAY */}
               <div className="bg-white p-4 rounded-xl border border-pink-100 shadow-sm flex flex-col items-center justify-center mx-auto w-fit">
                 <div className="relative w-48 h-48">
                   <Image 
-                    src="/images/gcash-qr.jpg" 
-                    alt="GCash QR Code" 
+                    src="/images/MariBank-qr.jpg" 
+                    alt="MariBank QR Code" 
                     fill 
                     className="object-contain"
                   />
                 </div>
                 <p className="text-xs text-neutral-500 mt-3 text-center">
-                  Account Name: {settings?.gcash_name || "Glossy Lounge"}
+                  Account Name: {settings?.maribank_name || "Glossy Lounge"}
                 </p>
               </div>
             </div>
@@ -393,7 +393,7 @@ export function BookingForm({
               )}
             </button>
             <p className="text-center text-xs text-neutral-400 mt-3">
-              Your slot is not confirmed until we verify your GCash deposit.
+              Your slot is not confirmed until we verify your MariBank deposit.
             </p>
           </div>
         </form>

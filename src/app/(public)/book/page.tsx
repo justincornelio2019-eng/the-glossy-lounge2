@@ -12,7 +12,7 @@ export default async function BookPage() {
     .select("appointment_date, appointment_time")
     .in("status", ["pending", "confirmed"]);
 
-  // 2. Fetch the shop settings (GCash, Deposit, Hours)
+  // 2. Fetch the shop settings (MariBank, Deposit, Hours)
   const { data: settings } = await supabase
     .from("settings")
     .select("*")

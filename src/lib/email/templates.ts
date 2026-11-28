@@ -13,7 +13,7 @@ export function adminBookingEmail(booking: Partial<Booking>) {
       
       <div style="margin-top: 15px; padding: 15px; background-color: #fdf2f8; border-radius: 8px; border: 1px solid #fbcfe8;">
         <p style="margin: 0 0 10px 0; font-weight: bold; color: #be185d;">Payment Proof</p>
-        <p style="margin: 0 0 15px 0; font-size: 14px;">Please click the button below to view the uploaded GCash screenshot.</p>
+        <p style="margin: 0 0 15px 0; font-size: 14px;">Please click the button below to view the uploaded MariBank screenshot.</p>
         <a href="${booking.payment_proof_url}" style="background-color: #ec4899; color: white; padding: 10px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
           View Payment Screenshot
         </a>
@@ -34,7 +34,7 @@ export function clientConfirmationEmail(booking: Partial<Booking>) {
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
       <h2>Your appointment is confirmed! ✨</h2>
       <p>Hi ${booking.client_name},</p>
-      <p>We've verified your GCash deposit and your appointment at <strong>The Glossy Lounge</strong> is officially confirmed.</p>
+      <p>We've verified your MariBank deposit and your appointment at <strong>The Glossy Lounge</strong> is officially confirmed.</p>
       
       <div style="background-color: #fdf2f8; padding: 15px; border-radius: 8px; margin: 20px 0;">
         <p style="margin: 0;"><strong>Date:</strong> ${booking.appointment_date}</p>

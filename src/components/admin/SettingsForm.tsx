@@ -7,8 +7,8 @@ import { Loader2, Save } from "lucide-react";
 
 // Define the proper type for settings
 interface SettingsData {
-  gcash_number: string;
-  gcash_name: string;
+  maribank_number: string;
+  maribank_name: string;
   deposit_amount: number;
   open_time: string;
   close_time: string;
@@ -47,17 +47,17 @@ export function SettingsForm({ initialData }: { initialData: SettingsData }) {
         </div>
       )}
 
-      {/* GCash Details */}
+      {/* MariBank Details */}
       <div className="bg-white p-6 rounded-2xl border border-neutral-200 space-y-4">
-        <h2 className="text-lg font-semibold text-neutral-900">GCash Payment Details</h2>
+        <h2 className="text-lg font-semibold text-neutral-900">MariBank Payment Details</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-neutral-700">GCash Number</label>
+            <label className="text-sm font-medium text-neutral-700">MariBank Number</label>
             <input 
               type="text" 
-              name="gcash_number" 
-              defaultValue={initialData.gcash_number}
+              name="maribank_number" 
+              defaultValue={initialData.maribank_number}
               required 
               placeholder="0956 556 4420" 
               className="w-full px-4 py-2 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-pink-400" 
@@ -67,8 +67,8 @@ export function SettingsForm({ initialData }: { initialData: SettingsData }) {
             <label className="text-sm font-medium text-neutral-700">Account Name</label>
             <input 
               type="text" 
-              name="gcash_name" 
-              defaultValue={initialData.gcash_name}
+              name="maribank_name" 
+              defaultValue={initialData.maribank_name}
               required 
               placeholder="Glossy Lounge" 
               className="w-full px-4 py-2 rounded-xl border border-neutral-200 focus:ring-2 focus:ring-pink-400" 

@@ -13,8 +13,8 @@ export async function updateSettings(formData: FormData) {
     return { success: false, error: "Unauthorized" };
   }
 
-  const gcash_number = formData.get("gcash_number") as string;
-  const gcash_name = formData.get("gcash_name") as string;
+  const maribank_number = formData.get("maribank_number") as string;
+  const maribank_name = formData.get("maribank_name") as string;
   const deposit_amount = parseFloat(formData.get("deposit_amount") as string);
   const open_time = formData.get("open_time") as string;
   const close_time = formData.get("close_time") as string;
@@ -27,8 +27,8 @@ export async function updateSettings(formData: FormData) {
   const { error } = await supabase
     .from("settings")
     .update({
-      gcash_number,
-      gcash_name,
+      maribank_number,
+      maribank_name,
       deposit_amount,
       open_time,
       close_time,

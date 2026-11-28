@@ -18,7 +18,7 @@ export interface Booking {
   notes: string | null;
   inspo_image_url: string | null;
   
-  // Replaced gcash_reference with payment_proof_url
+  // Replaced maribank_reference with payment_proof_url
   payment_proof_url: string | null; 
   
   deposit_amount: number;
@@ -48,8 +48,8 @@ export interface GalleryImage {
 
 export interface Settings {
   id: number;
-  gcash_number: string;
-  gcash_name: string;
+  maribank_number: string;
+  maribank_name: string;
   deposit_amount: number;
   slot_minutes: number;
   open_time: string;
@@ -58,5 +58,5 @@ export interface Settings {
   updated_at: string;
   
   // Optional: Add this if you plan to store the QR code URL in Supabase later
-  gcash_qr_url?: string | null; 
+  maribank_qr_url?: string | null; 
 }

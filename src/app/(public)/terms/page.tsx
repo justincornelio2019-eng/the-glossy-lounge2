@@ -13,7 +13,7 @@ export default function TermsPage() {
           
           <section className="space-y-3">
             <h2 className="font-semibold text-lg text-neutral-900">1. Booking and Deposits</h2>
-            <p>To secure an appointment, a deposit is required via GCash. Your slot is not confirmed until we have verified your deposit reference number. The remaining balance is to be paid in cash or via GCash in person on the day of your appointment.</p>
+            <p>To secure an appointment, a deposit is required via MariBank. Your slot is not confirmed until we have verified your deposit reference number. The remaining balance is to be paid in cash or via MariBank in person on the day of your appointment.</p>
           </section>
 
           <section className="space-y-3">

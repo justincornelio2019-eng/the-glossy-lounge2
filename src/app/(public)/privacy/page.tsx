@@ -13,7 +13,7 @@ export default function PrivacyPage() {
           
           <section className="space-y-3">
             <h2 className="font-semibold text-lg text-neutral-900">1. Information We Collect</h2>
-            <p>When you book an appointment at The Glossy Lounge, we collect personal information such as your name, phone number, email address, Instagram handle (optional), and GCash reference number. We also collect any inspiration photos you upload.</p>
+            <p>When you book an appointment at The Glossy Lounge, we collect personal information such as your name, phone number, email address, Instagram handle (optional), and MariBank reference number. We also collect any inspiration photos you upload.</p>
           </section>
 
           <section className="space-y-3">
